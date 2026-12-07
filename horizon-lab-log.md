@@ -40,27 +40,27 @@
   -Based calculations on the growth rate hosts. 
   -GUEST-WIFI
     - 2^8 = 256 (a full octet and too low)
-    - 2^9 = 256 x 2 = 512 (fits right around 502(Including broadcast and network addresses))
+    - 2^9 = 256 x 2 = 512 (512 hosts are adequate to support a network with potential 502 hosts)
     - This implies that our network here will have hosts that take addresses from the 3rd octet
     - Prefix is 32 - 9 = 23 which is /23
     - Mask in binary is 11111111.11111111.11111110.00000000
     - Mask is 255.255.(256-(2^1(the lone 0 in the octet))).0 => 255.255.254.0
     - Usable Hosts are 512 - 2(Broadcast and network addresses) = 510
 
-    - OPS (Bridge and Engine)
-    - 2^5 = 32 (Matches with the OPS network(30 usable hosts + 2 for broadcast and network))
-    - All the network hosts here are in the 4th octet
-    - Prefix is 32 - 5 = 27 which is /27
-    - Mask in binary is 11111111.11111111.11111111.11100000
-    - Mask is 255.255.255.224
-    - Usable Hosts are 32 - 2(Broadcast and Network Addresses) = 30
+    - SERVERS can be group together to form group 3
+    - 2^4 = 16 (Close enough to the two networks. 2^2 is too low and 2^4 is too high)
+    - All the network hosts are in the 4th octet
+    - Prefix is 32 - 4 = 28 which is /28
+    - Mask in binary is 11111111.11111111.11111111.11110000
+    - Mask is 255.255.255.240
+    - Usable Hosts are 16 - 2 (Broadcast and Network Addresses) = 14
 
 -   **NOTE**
     - The number of hosts we have remaining are not to dissimilar and grouping them can lead to quicker calculations
 
     **Group 1**
     - CREW-WELFARE, VOICE & CCTV can be grouped together to form group 1
-    - 2^7 = 128 (Close enough & fits to each of these Networks. 2^6 would be too low and 2^8 is too high)
+    - 2^7 = 128 (128 hosts are adequate to support network with growth leading to 125, 120 & 100 hosts)
     - All our network hosts here will be in the 4th octet.
     - Prefix is 32 - 7 = 25 which is /25
     - Mask in binary is 11111111.11111111.11111111.10000000
@@ -69,7 +69,7 @@
 
     **Group 2**
     - OFFICERS ADMIN & POS-HOTEL can be grouped together to form group 2
-    - 2^6 = 64 (CLose enough and near enough to the two Networks. 2^5 is just not close enough compared to 2^6)
+    - 2^6 = 64 (64 hosts are adequate to support networks with potential growth of 57 & 50 hosts)
     - All our network hosts here are in the 4th octet
     - Prefix is 32 - 6 = 26 which is /26
     - Mask in binary is 11111111.11111111.11111111.11000000
@@ -77,30 +77,31 @@
     - Usable Hosts are 64 - 2(Broadcast and Network Addresses) = 62
 
     **Group 3**
-    - MGMT & SERVERS can be group together toform group 3
-    - 2^4 = 16 (Close enough to the two networks. 2^2 is too low and 2^4 is too high)
-    - All the network hosts are in the 4th octet
-    - Prefix is 32 - 4 = 28 which is /28
-    - Mask in binary is 11111111.11111111.11111111.11110000
-    - Mask is 255.255.255.240
-    - Usable Hosts are 16 - 2 (Broadcast and Network Addresses) = 14
+    - OPS (Bridge and Engine) & MGMT can also be grouped to form the third group.
+    - 2^5 = 32 (32 hosts are adequate to support networks with potential growth of  hosts)
+    - All the network hosts here are in the 4th octet
+    - Prefix is 32 - 5 = 27 which is /27
+    - Mask in binary is 11111111.11111111.11111111.11100000
+    - Mask is 255.255.255.224
+    - Usable Hosts are 32 - 2(Broadcast and Network Addresses) = 30
 
 -  **What Broke / Mistakes Caught:**
-  - A number of mistake were made particulary in the calculation of the mask. Se
+  - A number of mistake were made particulary in the calculation of the mask. There were instances where bit translation into decimal mask felt confusing for a moment but eventually everything checked out after revised workings.
+  - Groups were also misaligned with networks such as MGMT being incorrectly grouped having failed to factor in the actual growth size of the network.
 
 
 
-| VLAN | Name           |  HT  |  GR  | Mask | Pfx  |  UH  |  NA  | Gateway (.1) | DHCP Dynamic Range | Broadcast |
-| :--- |     :---       | :--- | :--- | :--- | :--- | :--- | :--- |   :---    |
-| 30   | GUEST-WIFI     |400   |500   | | | | | |
-| 20   | CREW-WELFARE   |100   |125   | | | | | |
-| 70   | VOICE          |96    |120   | | | | | |
-| 60   | CCTV           |80    |100   | | | | | |
-| 10   | OFFICERS-ADMIN |45    |57    | | | | | |
-| 40   | POS-HOTEL      |40    |50    | | | | | |
-| 50   | OPS            |24    |30    | | | | | |
-| 99   | MGMT           |16    |20    | | | | | |
-| 100  | SERVERS        |10    |13    | | | | | |
+| VLAN | Name           |  HT  |  GR  | Mask          | Pfx  |  UH  |  NA  | Gateway (.1) | DHCP Dynamic Range | Broadcast |
+| :--- |     :---       | :--- | :--- | :---          | :--- | :--- | :--- |   :---    |
+| 30   | GUEST-WIFI     |400   |500   |255.255.254.0  |/23   |510   | | |
+| 20   | CREW-WELFARE   |100   |125   |255.255.255.128|/25   |126   | | |
+| 70   | VOICE          |96    |120   |255.255.255.128|/25   |126   | | |
+| 60   | CCTV           |80    |100   |255.255.255.128|/25   |126   | | |
+| 10   | OFFICERS-ADMIN |45    |57    |255.255.255.192|/26   |62    | | |
+| 40   | POS-HOTEL      |40    |50    |255.255.255.192|/26   |62    | | |
+| 50   | OPS            |24    |30    |255.255.255.224|/27   |30    | | |
+| 99   | MGMT           |16    |20    |255.255.255.224|/27   |30    | | |
+| 100  | SERVERS        |10    |13    |255.255.255.240|/28   |14    | | |
 
 **KEY:**
   - HT- Hosts Today
