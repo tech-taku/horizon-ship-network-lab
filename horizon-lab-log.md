@@ -89,14 +89,18 @@
   - A number of mistake were made particulary in the calculation of the mask. There were instances where bit translation into decimal mask felt confusing for a moment but eventually everything checked out after revised workings.
   - Groups were also misaligned with networks such as MGMT being incorrectly grouped having failed to factor in the actual growth size of the network.
 
+**Date/ Time:** 2026-12-05, 08:00 CAT
+
+**Goal:** Determine the Network, Gateway, Dynamic Range and Broadcast addresses
 
 
-| VLAN | Name           |  HT  |  GR  | Mask          | Pfx  |  UH  |  NA  | Gateway (.1) | DHCP Dynamic Range | Broadcast |
-| :--- |     :---       | :--- | :--- | :---          | :--- | :--- | :--- |   :---    |
-| 30   | GUEST-WIFI     |400   |500   |255.255.254.0  |/23   |510   | | |
-| 20   | CREW-WELFARE   |100   |125   |255.255.255.128|/25   |126   | | |
-| 70   | VOICE          |96    |120   |255.255.255.128|/25   |126   | | |
-| 60   | CCTV           |80    |100   |255.255.255.128|/25   |126   | | |
+
+| VLAN | Name           |  HT  |  GR  | Mask          | Pfx  |  UH  |  NA       | Gateway (.1) | DHCP Dynamic Range | Broadcast |
+| :--- |     :---       | :--- | :--- | :---          | :--- | :--- | :---      |   :---       |
+| 30   | GUEST-WIFI     |400   |500   |255.255.254.0  |/23   |510   |10.50.0.0  |10.50.0.1     ||10.50.1.255|
+| 20   | CREW-WELFARE   |100   |125   |255.255.255.128|/25   |126   |10.50.2.0  |10.50.2.1     ||10.50.2.127|
+| 70   | VOICE          |96    |120   |255.255.255.128|/25   |126   |10.50.2.128|10.50.2.129   |||
+| 60   | CCTV           |80    |100   |255.255.255.128|/25   |126   || |
 | 10   | OFFICERS-ADMIN |45    |57    |255.255.255.192|/26   |62    | | |
 | 40   | POS-HOTEL      |40    |50    |255.255.255.192|/26   |62    | | |
 | 50   | OPS            |24    |30    |255.255.255.224|/27   |30    | | |
