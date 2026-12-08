@@ -2,8 +2,8 @@
 **Date/ Time:** 2026-12-04, 10:20 CAT
 ![alt text](host_requirements.png)
 
-**Preliminary VLSM subnetting and DHCP Allocation MAtrix**
-**Goal** To fully allocate VLSM subnets and DHCP
+**VLSM subnetting and DHCP Allocation Matrix Table**
+**Goal** To fully allocate VLSM subnets and DHCP and display in a table
 
 | VLAN | Name           |  HT  |  GR  | Mask           | Pfx  |  UH  |  NA        | Gateway (.1) | DHCP Excluded Range     | Broadcast  |
 | :--- |     :---       | :--- | :--- | :---           | :--- | :--- | :---       |   :---       | :---                    |:---        |
@@ -23,3 +23,14 @@
   - Pfx- Prefix
   - UH- Usable Hosts
   - NA- Network Address
+  
+**Point-to-Point Links Table**
+**Goal** Carve out /30s for the four point to point links from 10.50.5.0/24
+
+|Point-to-Point Link  |Network Address(/30) |Usable IP 1 |Usable IP 2 |Broadcast Address |
+| :---                |  :---               |  :---      |  :---      |  :---            |
+|1. Core-to-Edge      |10.50.5.0/30         |10.50.5.1   |10.50.5.2   |10.50.5.3         |
+|2. Edge-to-Satellite |10.50.5.4/30         |10.50.5.5   |10.50.5.6   |10.50.5.7         |
+|3. Edge-to-Backup    |10.50.5.8/30         |10.50.5.9   |10.50.5.10  |10.50.5.11        |
+|4. Spare Link        |10.50.5.12/30        |10.50.5.13  |10.50.5.14  |10.50.5.14        |
+

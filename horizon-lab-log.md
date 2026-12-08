@@ -68,7 +68,7 @@
     - Usable Hosts are 128 - 2 (Broadcast and network addresses) = 126
 
     **Group 2**
-    - OFFICERS ADMIN & POS-HOTEL can be grouped together to form group 2
+    - OFFICERS ADMIN, POS-HOTEL, SPA can be grouped together to form group 2
     - 2^6 = 64 (64 hosts are adequate to support networks with potential growth of 57 & 50 hosts)
     - All our network hosts here are in the 4th octet
     - Prefix is 32 - 6 = 26 which is /26
@@ -161,7 +161,7 @@
       - MGMT is not going to have reserved addresses so the DHCP pool will take from 10.50.4.65- 10.50.4.78
       -Broadcast is the last address which is 10.50.4.79
 
-| VLAN | Name           |  HT  |  GR  | Mask           | Pfx  |  UH  |  NA        | Gateway (.1) | DHCP Excluded Range     | Broadcast  |
+|VLAN  |Name            |HT    |GR    |Mask            |Pfx   |UH    |NA          |Gateway (.1)  |DHCP Excluded Range      | Broadcast  |
 | :--- |     :---       | :--- | :--- | :---           | :--- | :--- | :---       |   :---       | :---                    |:---        |
 | 30   | GUEST-WIFI     |400   |500   |255.255.254.0   |/23   |510   |10.50.0.0   |10.50.0.1     |10.50.0.1- 10.50.0.7     |10.50.1.255 |
 | 20   | CREW-WELFARE   |100   |125   |255.255.255.128 |/25   |126   |10.50.2.0   |10.50.2.1     |10.50.2.1- 10.50.2.7     |10.50.2.127 |
@@ -172,6 +172,7 @@
 | 50   | OPS            |24    |30    |255.255.255.224 |/27   |30    |10.50.4.0   |10.50.4.1     |10.50.4.1- 10.50.4.7     |10.50.4.31  |
 | 99   | MGMT           |16    |20    |255.255.255.224 |/27   |30    |10.50.4.32  |10.50.4.33    |N/A                      |10.50.4.63  |
 | 100  | SERVERS        |10    |13    |255.255.255.240 |/28   |14    |10.50.4.64  |10.50.4.65    |N/A                      |10.50.4.79  |
+|110   |SPA             |60    |75    |255.255.255.128 |/25   |126   |10.50.4.80  |10.50.4.81    |10.50.4.81- 10.50.4.87   |10.50.4.191 |
 
 **KEY:**
   - HT- Hosts Today
@@ -179,3 +180,40 @@
   - Pfx- Prefix
   - UH- Usable Hosts
   - NA- Network Address
+
+**GOAL:** Carve out /30s for the four point to point links from 10.50.5.0/24
+**NOTE**
+  - Do not forget to explain why a /30 would work for a 2 device link. Explain as well why a /31 would also work on modern gear?
+
+  *What I did*
+    - Calculations for this are quite easy since we are makig use of the /30 is gives us a block size of 4 and the Streating point is 10.50.5.0
+    - We therefore have the following 4 addresses:
+      - 1. Core-to-Edge will have 10.50.5.0/30
+      - 2. Edge-to-Satellite will have 10.50.5.4/30
+      - 3. Edge-to-Backup will have 10.50.5.8/30
+      - 4. Spare Link will have 10.50.5.12/30
+    - The resulting table is displayed in ip-plan.md
+  
+|Point-to-Point Link  |Network Address(/30) |Usable IP 1 |Usable IP 2 |Broadcast Address |
+| :---                |  :---               |  :---      |  :---      |  :---            |
+|1. Core-to-Edge      |10.50.5.0/30         |10.50.5.1   |10.50.5.2   |10.50.5.3         |
+|2. Edge-to-Satellite |10.50.5.4/30         |10.50.5.5   |10.50.5.6   |10.50.5.7         |
+|3. Edge-to-Backup    |10.50.5.8/30         |10.50.5.9   |10.50.5.10  |10.50.5.11        |
+|4. Spare Link        |10.50.5.12/30        |10.50.5.13  |10.50.5.14  |10.50.5.14        |
+
+
+  - A /30 works for a 2 device link because at most the usable hosts or addresses are 2 which are able to cater for the 2 devices.
+  - A /31 will also work for modern gear because RFC 3021 allows for the usage of the 2 addresses that come out of the subnet mask as host address. Since the communications are point to point involving 2 devices, there is no point for the broadcast address and network so they are dropped.
+  
+  **What Broke / Mistakes Caught:**
+    - The calculations for this were fairly easy and I actually got the chance to learn about the RFC 3021.
+
+**GOAL:** From the Parent block of 10.50.0.0/21 check to see if its possible to add Spa VLAN with 60 hosts
+  *What I did*
+  - Calculate total available addresses from parent block
+    - 32- 21 = 11 and 2^11 = 2048 Available addresse
+  - Addresses that have been distributed across VLANS and Point-to-Point Links
+    - 512 + 128 + 128 + 128 + 64 + 64 + 32 + 32 + 16 + 16 = 1120 distributed
+  - This leaves space for 928 addresses and a Spa Vlan with 60 hosts is possible.
+  - The new Spa VLAN can be grouped together with OFFICERS-ADMIN & POS-HOTEL and will be fit just after the SERVERS.
+  
