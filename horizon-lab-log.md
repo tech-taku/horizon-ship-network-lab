@@ -92,20 +92,86 @@
 **Date/ Time:** 2026-12-05, 08:00 CAT
 
 **Goal:** Determine the Network, Gateway, Dynamic Range and Broadcast addresses
+**Rules:**
+  - Allocate the largest first- (Guest Wifi)
+  - All nine subnets feed from 10.50.0.0/21 and 10.50.5.0/24 is reserved for router links
+  - DHCP addressing pool should exclude the first 7 addresses for infrastructure and this includes the gateway.
+  **What I did**
+    *Allocating Addresses*
+    - GUEST-WIFI has 500 addresses
+      - Starting point is 10.50.0.0 i.e Network Address
+      - 10.50.0.0 + 512 gives us addresses from 10.50.0.0 to 10.50.1.255 (Total allocated addresses for GUEST-WIFI is 512 with 510 usable)
+      - Network Address is 10.50.0.0  and Gateway (.1) is Network address + 1 which gets us to 10.50.0.1
+      - DHCP Excluded Range is Gateway (.1) + 6 giving us 10.50.0.1- 10.50.0.7. Dynamic Range therefore is 10.50.0.8 - 10.50.1.254
+      - Broadcast is the last address which is 10.50.1.255
+    
+    - CREW-WELFARE
+      - Starting point is 10.50.2.0 i.e Network Address
+      - 10.50.2.0 + 128 gives us addresses from 10.50.2.0 to 10.50.2.127 (Total allocated addresses for CREW-WELFARE is 128 with 126 usable)
+      - Gateway (.1) is Network Address + 1 which gets us to 10.50.2.1
+      - DHCP Excluded Range is Gateway (.1) + 6 giving us 10.50.2.1- 10.50.2.7. Dynamic Range therefore is 10.50.2.8 - 10.50.2.126
+      - Broadcast is the last address which is 10.50.2.127
 
+    -VOICE
+      - Stating point is 10.50.2.128 i.e Network Address
+      - 10.50.2.128 + 128 gives us addresses from 10.50.2.128 to 10.50.2.255 (Total allocated addresses for VOICE is 128)
+      - Gateway (.1) is Network Address + 1 which gets us 10.50.2.129
+      - DHCP Excluded Range is Gateway (.1) + 6 giving us 10.50.2.129- 10.50.2.135. Dynamic Range therefore is 10.50.2.136 - 10.50.2.254
+      - Broadcast is the last address which is 10.50.2.255
 
+    - CCTV
+      -Starting point is 10.50.3.0 i.e Network Address
+      - 10.50.3.0 + 128 gives us addresses from 10.50.3.0 to 10.50.3.127 (Total allocated addresses for CCTV is 128)
+      - Gateway (.1) is Network Address + 1 which gets us 10.50.3.1
+      - DCHP Excluded Range is Gateway(.1) + 6 giving us 10.50.3.1- 10.50.3.7. Dynamic Range therefore is 10.50.3.8- 10.126
+      - Broadcast is the last address which is 10.50.3.127
 
-| VLAN | Name           |  HT  |  GR  | Mask          | Pfx  |  UH  |  NA       | Gateway (.1) | DHCP Dynamic Range | Broadcast |
-| :--- |     :---       | :--- | :--- | :---          | :--- | :--- | :---      |   :---       |
-| 30   | GUEST-WIFI     |400   |500   |255.255.254.0  |/23   |510   |10.50.0.0  |10.50.0.1     ||10.50.1.255|
-| 20   | CREW-WELFARE   |100   |125   |255.255.255.128|/25   |126   |10.50.2.0  |10.50.2.1     ||10.50.2.127|
-| 70   | VOICE          |96    |120   |255.255.255.128|/25   |126   |10.50.2.128|10.50.2.129   |||
-| 60   | CCTV           |80    |100   |255.255.255.128|/25   |126   || |
-| 10   | OFFICERS-ADMIN |45    |57    |255.255.255.192|/26   |62    | | |
-| 40   | POS-HOTEL      |40    |50    |255.255.255.192|/26   |62    | | |
-| 50   | OPS            |24    |30    |255.255.255.224|/27   |30    | | |
-| 99   | MGMT           |16    |20    |255.255.255.224|/27   |30    | | |
-| 100  | SERVERS        |10    |13    |255.255.255.240|/28   |14    | | |
+    - OFFICERS-ADMIN
+      - Starting point is 10.50.3.128 i.e Network Address
+      - 10.50.3.128 + 64 gives us addresses from 10.50.3.128 to 10.50.3.192 (Total allocated addresses for OFFICERS-ADMIN is 64 with 62 usable)
+      - Gateway(.1) is Network Address + 1 which gives us 10.50.3.129
+      - DHCP Excluded Range is Gateway(.1) + 6 giving us 10.50.3.129- 10.50.3.135. Dynamic Range therefore is 10.50.3.136- 10.50.3.190
+      -Broadcast is the last address which is 10.50.3.191
+
+    - POS-HOTEL
+      - Starting point is 10.50.3.192 i.e Network Address
+      - 10.50.3.192 + 64 gives us addresses from 10.50.3.192 to 10.50.3.255 (Total allocated addresses for POS-HOTEL is 64 with 62 usable)
+      - Gateway(.1) is Network Address + 1 which gives us 10.50.3.194
+      - DHCP Excluded Range is Gateway(.1) + 6 giving us 10.50.3.193- 10.50.3.199. Dynamic Range therefore is 10.50.3.201- 10.50.3.254
+      -Broadcast is the last address which is 10.50.3.255
+
+    - OPS
+      - Starting point is 10.50.4.0 i.e Network Address
+      - 10.50.4.0 + 32 gives us addresses from 10.50.4.0 to 10.50.4.31 (Total allocated addresses for POS is 32 with 30 usable)
+      - Gateway(.1) is Network Address + 1 which gives us 10.50.4.1
+      - DHCP Excluded Range is Gateway(.1) + 6 giving us 10.50.4.1- 10.50.4.7. Dynamic Range therefore is 10.50.4.8- 10.50.4.30
+      -Broadcast is the last address which is 10.50.4.31
+
+    - MGMT
+      - Starting point is 10.50.4.32 i.e Network Address
+      - 10.50.4.0 + 32 gives us addresses from 10.50.4.32 to 10.50.4.63 (Total allocated addresses for MGMT is 32 with 30 usable)
+      - Gateway(.1) is Network Address + 1 which gives us 10.50.4.33
+      - MGMT is not going to have reserved addresses so the DHCP pool will take from 10.50.4.33- 10.50.4.62
+      -Broadcast is the last address which is 10.50.4.63
+
+    - SERVERS
+      - Starting point is 10.50.4.64 i.e Network Address
+      - 10.50.4.0 + 16 gives us addresses from 10.50.4.64 to 10.50.4.79 (Total allocated addresses for POS is 16 with 14 usable)
+      - Gateway(.1) is Network Address + 1 which gives us 10.50.4.65
+      - MGMT is not going to have reserved addresses so the DHCP pool will take from 10.50.4.65- 10.50.4.78
+      -Broadcast is the last address which is 10.50.4.79
+
+| VLAN | Name           |  HT  |  GR  | Mask           | Pfx  |  UH  |  NA        | Gateway (.1) | DHCP Excluded Range     | Broadcast  |
+| :--- |     :---       | :--- | :--- | :---           | :--- | :--- | :---       |   :---       | :---                    |:---        |
+| 30   | GUEST-WIFI     |400   |500   |255.255.254.0   |/23   |510   |10.50.0.0   |10.50.0.1     |10.50.0.1- 10.50.0.7     |10.50.1.255 |
+| 20   | CREW-WELFARE   |100   |125   |255.255.255.128 |/25   |126   |10.50.2.0   |10.50.2.1     |10.50.2.1- 10.50.2.7     |10.50.2.127 |
+| 70   | VOICE          |96    |120   |255.255.255.128 |/25   |126   |10.50.2.128 |10.50.2.129   |10.50.2.129- 10.50.2.135 |10.50.2.255 |
+| 60   | CCTV           |80    |100   |255.255.255.128 |/25   |126   |10.50.3.0   |10.50.3.1     |10.50.3.1- 10.50.3.7     |10.50.3.127 |
+| 10   | OFFICERS-ADMIN |45    |57    |255.255.255.192 |/26   |62    |10.50.3.128 |10.50.3.129   |10.50.3.129- 10.50.3.135 |10.50.3.191 |
+| 40   | POS-HOTEL      |40    |50    |255.255.255.192 |/26   |62    |10.50.3.192 |10.50.3.193   |10.50.3.193- 10.50.3.199 |10.50.3.255 |
+| 50   | OPS            |24    |30    |255.255.255.224 |/27   |30    |10.50.4.0   |10.50.4.1     |10.50.4.1- 10.50.4.7     |10.50.4.31  |
+| 99   | MGMT           |16    |20    |255.255.255.224 |/27   |30    |10.50.4.32  |10.50.4.33    |N/A                      |10.50.4.63  |
+| 100  | SERVERS        |10    |13    |255.255.255.240 |/28   |14    |10.50.4.64  |10.50.4.65    |N/A                      |10.50.4.79  |
 
 **KEY:**
   - HT- Hosts Today
