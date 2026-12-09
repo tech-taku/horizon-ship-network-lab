@@ -25,7 +25,7 @@
   - NA- Network Address
   
 **Point-to-Point Links Table**
-**Goal** Carve out /30s for the four point to point links from 10.50.5.0/24
+**Goal:** Carve out /30s for the four point to point links from 10.50.5.0/24
 
 |Point-to-Point Link  |Network Address(/30) |Usable IP 1 |Usable IP 2 |Broadcast Address |
 | :---                |  :---               |  :---      |  :---      |  :---            |
@@ -34,3 +34,14 @@
 |3. Edge-to-Backup    |10.50.5.8/30         |10.50.5.9   |10.50.5.10  |10.50.5.11        |
 |4. Spare Link        |10.50.5.12/30        |10.50.5.13  |10.50.5.14  |10.50.5.14        |
 
+**Network Summarisation Table**
+**Goal:** Summarise the route and explain why it matters
+  
+|Summary Network Address| Summary Subnet Mask|
+|:----                  |:----               |
+|10.50.0.0              |255.255.248.0 (/21) |
+
+*Why it matters*
+   - Network sumaarisation is the practise of combining all of the ship's smaller VLAN and point to point subnets under one single umbrella network and mask.
+   - In this case our summary network address is 10.50.0.0 and the summary subnet mask is 255.255.248.0 (/21)
+   - This will allow our network to advertise itself to shore and or satellite as a single route upstream and without summarisation, the network may end advertising 10+ separate line which is an expensive and may not be viable for a bandwidht constrained satellite WAN link.

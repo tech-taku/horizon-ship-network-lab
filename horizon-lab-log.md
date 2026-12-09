@@ -58,23 +58,32 @@
 -   **NOTE**
     - The number of hosts we have remaining are not to dissimilar and grouping them can lead to quicker calculations
 
-    **Group 1**
-    - CREW-WELFARE, VOICE & CCTV can be grouped together to form group 1
+    **Group 1 (/25)**
+    - CREW-WELFARE, VOICE, CCTV & SPA can be grouped together to form group 1
     - 2^7 = 128 (128 hosts are adequate to support network with growth leading to 125, 120 & 100 hosts)
     - All our network hosts here will be in the 4th octet.
     - Prefix is 32 - 7 = 25 which is /25
     - Mask in binary is 11111111.11111111.11111111.10000000
     - Mask is 255.255.255.128
     - Usable Hosts are 128 - 2 (Broadcast and network addresses) = 126
+      *Note*
+        - The allocation of SPA addresses is a bit tricky.
+        - Requirement is 60 addresses, but that is before factoring in the +25% growth rate.
+        - After growth rate, that number rises to 75, and a /25 (126 usable hosts) is the smallest subnet that can cater for it.
+        - Therefore, we group SPA in Group 1 (/25). However, something trickier happens when allocating SPA after SERVERS (which ends at 10.50.4.79):
+        - Because a /25 mask (255.255.255.128) has a block size of 128, its network address MUST start on a multiple of 128 (.0 or .128). We cannot start SPA at 10.50.4.80 because .80 falls inside the 10.50.4.0/25 boundary and would overlap with OPS, MGMT, and SERVERS.
+        - Fix: We skip the 48-address gap (10.50.4.80–10.50.4.127, keeping it reserved for future small /27 or /28 subnets) and start SPA cleanly on the next valid /25 boundary at **10.50.4.128/25** (10.50.4.128 – 10.50.4.255), right before the reserved 10.50.5.0/24 router block.
+
 
     **Group 2**
-    - OFFICERS ADMIN, POS-HOTEL, SPA can be grouped together to form group 2
+    - OFFICERS ADMIN, POS-HOTEL can be grouped together to form group 2
     - 2^6 = 64 (64 hosts are adequate to support networks with potential growth of 57 & 50 hosts)
     - All our network hosts here are in the 4th octet
     - Prefix is 32 - 6 = 26 which is /26
     - Mask in binary is 11111111.11111111.11111111.11000000
     - Mask is 255.255.255.192
     - Usable Hosts are 64 - 2(Broadcast and Network Addresses) = 62
+    - 
 
     **Group 3**
     - OPS (Bridge and Engine) & MGMT can also be grouped to form the third group.
@@ -156,9 +165,9 @@
 
     - SERVERS
       - Starting point is 10.50.4.64 i.e Network Address
-      - 10.50.4.0 + 16 gives us addresses from 10.50.4.64 to 10.50.4.79 (Total allocated addresses for POS is 16 with 14 usable)
+      - 10.50.4.64 + 16 gives us addresses from 10.50.4.64 to 10.50.4.79 (Total allocated addresses for SERVERS is 16 with 14 usable)
       - Gateway(.1) is Network Address + 1 which gives us 10.50.4.65
-      - MGMT is not going to have reserved addresses so the DHCP pool will take from 10.50.4.65- 10.50.4.78
+      - SERVERS is not going to have reserved addresses so the DHCP pool will take from 10.50.4.65- 10.50.4.78
       -Broadcast is the last address which is 10.50.4.79
 
 |VLAN  |Name            |HT    |GR    |Mask            |Pfx   |UH    |NA          |Gateway (.1)  |DHCP Excluded Range      | Broadcast  |
@@ -172,7 +181,7 @@
 | 50   | OPS            |24    |30    |255.255.255.224 |/27   |30    |10.50.4.0   |10.50.4.1     |10.50.4.1- 10.50.4.7     |10.50.4.31  |
 | 99   | MGMT           |16    |20    |255.255.255.224 |/27   |30    |10.50.4.32  |10.50.4.33    |N/A                      |10.50.4.63  |
 | 100  | SERVERS        |10    |13    |255.255.255.240 |/28   |14    |10.50.4.64  |10.50.4.65    |N/A                      |10.50.4.79  |
-|110   |SPA             |60    |75    |255.255.255.128 |/25   |126   |10.50.4.80  |10.50.4.81    |10.50.4.81- 10.50.4.87   |10.50.4.191 |
+| 110  |SPA             |60    |75    |255.255.255.128 |/25   |126   |10.50.4.128  |10.50.4.129  |10.50.4.129- 10.50.4.135 |10.50.4.255 |
 
 **KEY:**
   - HT- Hosts Today
@@ -215,5 +224,39 @@
   - Addresses that have been distributed across VLANS and Point-to-Point Links
     - 512 + 128 + 128 + 128 + 64 + 64 + 32 + 32 + 16 + 16 = 1120 distributed
   - This leaves space for 928 addresses and a Spa Vlan with 60 hosts is possible.
-  - The new Spa VLAN can be grouped together with OFFICERS-ADMIN & POS-HOTEL and will be fit just after the SERVERS.
+  - The new Spa VLAN can be grouped together with CREW-WELFARE, VOICE & CCTV and will be fit just after the SERVERS.
+  **What Broke / Mistakes Caught:**
+    - Allocating Spa after the smallest networks introduced an overlapping risk and challenge. The Servers took addresses up to 10.50.4.79.
+    - Initially I made the mistake of allocating the 128 from 10.50.4.80 but a /25 can only start from a multiple of .128 which is either .0 or .128
+    - This is an expansion problem that requires carefull consideration otherwise the design of the network will become a big challenge
+
+**GOAL:** Summarise the route and explain why it matters 
+  - Network sumaarisation is the practise of combining all of the ship's smaller VLAN and point to point subnets under one single umbrella network and mask.
+  - In this case our summary network address is 10.50.0.0 and the summary subnet mask is 255.255.248.0 (/21)
+  - This will allow our network to advertise itself to shore and or satellite as a single route upstream and without summarisation, the network may end advertising 10+ separate line which is an expensive and may not be viable for a bandwidht constrained satellite WAN link.
+  
+|Summary Network Address| Summary Subnet Mask|
+|:----                  |:----               |
+|10.50.0.0              |255.255.248.0 (/21) |
+
+**GOAL:** Design A IPV6 Plan with /64 per VLAN using the VLAN number as the subnet ID written in digits
+  *What I did*
+   - Made use of the VLAN numbers as subnet IDs
+  
+**IPV6 Plan table**
+
+|VLAN |Name           |IPV6                 |Gateway       |
+|:----|:----          |:----                |:----         |
+|30   |GUEST-WIFI     |2001:db8:50:30::/64  |2001:db8:50:1 |
+|20   |CREW-WELFARE   |2001:db8:50:20::/64  |2001:db8:50:1 |
+|70   |VOICE          |2001:db8:50:70::/64  |2001:db8:50:1 |
+|60   |CCTV           |2001:db8:50:60::/64  |2001:db8:50:1 |
+|10   |OFFICERS-ADMIN |2001:db8:50:10::/64  |2001:db8:50:1 | 
+|40   |POS-HOTEL      |2001:db8:50:40::/64  |2001:db8:50:1 |
+|50   |OPS            |2001:db8:50:50::/64  |2001:db8:50:1 |
+|99   |MGMT           |2001:db8:50:99::/64  |2001:db8:50:1 |
+|100  |SERVERS        |2001:db8:50:100::/64 |2001:db8:50:1 |
+|110  |SPA            |2001:db8:50:110::/64 |2001:db8:50:1 |
+
+
   
