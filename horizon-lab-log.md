@@ -258,5 +258,5 @@
 |100  |SERVERS        |2001:db8:50:100::/64 |2001:db8:50:1 |
 |110  |SPA            |2001:db8:50:110::/64 |2001:db8:50:1 |
 
-
-  
+## Entry 02 — Phase 2: Topology & Baselining Every Device
+**Date/ Time:** 2026-12-18, 14:40 CAT
